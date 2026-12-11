@@ -10,7 +10,6 @@ public class Essay : ManuallyGradedQuestion<string>
 {
     public string? AnswerReference { get; private set; }
 
-    // Required by Entity Framework Core
     [SetsRequiredMembers]
     private Essay()
     {

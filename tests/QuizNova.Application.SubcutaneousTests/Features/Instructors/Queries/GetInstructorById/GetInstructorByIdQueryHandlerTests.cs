@@ -52,13 +52,11 @@ public class GetInstructorByIdQueryHandlerTests(CustomWebApplicationFactory fact
         // Arrange
         var mediator = factory.CreateMediator();
 
-        // 1. Create Instructor
         var instructor = InstructorFactory.CreateInstructor(
             personalInformation: PersonalInformationFactory.CreatePersonalInformation(
                 name: "Existing Instructor",
                 email: $"instructor_{Guid.NewGuid()}@example.com")).Value;
 
-        // 2. Save to DB
         using (var scope = factory.Services.CreateScope())
         {
             var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();

@@ -28,7 +28,6 @@ public class GetCourseChatRoomByCourseIdQueryTests(CustomWebApplicationFactory f
             courseId = course.Id;
         }
 
-        // Set current user to random Guid not in the chat room
         TestCurrentUser.Set(new AppUser { Id = Guid.NewGuid().ToString() });
 
         var query = new GetCourseChatRoomByCourseIdQuery(courseId);
@@ -54,7 +53,6 @@ public class GetCourseChatRoomByCourseIdQueryTests(CustomWebApplicationFactory f
             instructorId = course.InstructorId!.Value;
         }
 
-        // Set current user to instructor
         TestCurrentUser.Set(new AppUser { Id = instructorId.ToString() });
 
         var query = new GetCourseChatRoomByCourseIdQuery(courseId);

@@ -64,7 +64,6 @@ public class AuthControllerTests(CustomWebApplicationFactory factory) : IClassFi
         using var client = factory.CreateAppHttpClient();
         var request = new RefreshTokenRequest("dummy-access-token");
 
-        // we didn't put refresh token in the cookies 
         // Act
         var response = await client.PostAsJsonAsync("/auth/refresh", request);
 
@@ -116,13 +115,11 @@ public class AuthControllerTests(CustomWebApplicationFactory factory) : IClassFi
         // Arrange
         using var client = factory.CreateAppHttpClient();
 
-        // 1. Login to get a valid access token
         var loginRequest = new LoginRequest(TestUsers.Admin.User.Email!, TestUsers.Admin.Password, "Admin");
         var loginResponse = await client.PostAsJsonAsync("/auth/login", loginRequest);
         var loginResult = await loginResponse.Content.ReadFromJsonAsync<AuthDto>();
         var validAccessToken = loginResult!.Token.AccessToken;
 
-        // 2. Refresh with fake cookie
         var request = new RefreshTokenRequest(validAccessToken);
         var httpRequest = new HttpRequestMessage(HttpMethod.Post, "/auth/refresh")
         {
@@ -143,14 +140,12 @@ public class AuthControllerTests(CustomWebApplicationFactory factory) : IClassFi
         // Arrange
         using var client = factory.CreateAppHttpClient();
 
-        // 1. Login to get initial tokens
         var loginRequest = new LoginRequest(TestUsers.Admin.User.Email!, TestUsers.Admin.Password, "Admin");
         var loginResponse = await client.PostAsJsonAsync("/auth/login", loginRequest);
         var loginResult = await loginResponse.Content.ReadFromJsonAsync<AuthDto>();
         var validAccessToken = loginResult!.Token.AccessToken;
         var validRefreshToken = loginResult.Token.RefreshToken;
 
-        // 2. Perform refresh using manual cookie
         var refreshRequest = new RefreshTokenRequest(validAccessToken);
         var httpRequest = new HttpRequestMessage(HttpMethod.Post, "/auth/refresh")
         {
@@ -177,14 +172,12 @@ public class AuthControllerTests(CustomWebApplicationFactory factory) : IClassFi
         // Arrange
         using var client = factory.CreateAppHttpClient();
 
-        // 1. Login to get initial tokens
         var loginRequest = new LoginRequest(TestUsers.Admin.User.Email!, TestUsers.Admin.Password, "Admin");
         var loginResponse = await client.PostAsJsonAsync("/auth/login", loginRequest);
         var loginResult = await loginResponse.Content.ReadFromJsonAsync<AuthDto>();
         var originalAccessToken = loginResult!.Token.AccessToken;
         var originalRefreshToken = loginResult.Token.RefreshToken;
 
-        // 2. First refresh (consumes/revokes the originalRefreshToken)
         var refreshRequest1 = new HttpRequestMessage(HttpMethod.Post, "/auth/refresh")
         {
             Content = JsonContent.Create(new RefreshTokenRequest(originalAccessToken)),
@@ -193,7 +186,6 @@ public class AuthControllerTests(CustomWebApplicationFactory factory) : IClassFi
         var response1 = await client.SendAsync(refreshRequest1);
         response1.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        // 3. Second refresh using the same originalRefreshToken (replay attack scenario)
         var refreshRequest2 = new HttpRequestMessage(HttpMethod.Post, "/auth/refresh")
         {
             Content = JsonContent.Create(new RefreshTokenRequest(originalAccessToken)),

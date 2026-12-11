@@ -398,7 +398,6 @@ public class CourseControllerTests(CustomWebApplicationFactory factory) : IClass
         using var client = factory.CreateAppHttpClient();
         await client.AuthenticateAsync(TestUsers.Admin.User.Email!, TestUsers.Admin.Password, "Admin");
 
-        // Fetch courses first via GET /courses as requested, then try to delete one of them
         var getResponse = await client.GetAsync("/courses");
         getResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
@@ -414,7 +413,6 @@ public class CourseControllerTests(CustomWebApplicationFactory factory) : IClass
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        // Verify it is indeed deleted
         var getByIdResponse = await client.GetAsync($"/courses/{courseToDelete.Id}");
         getByIdResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }

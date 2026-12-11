@@ -81,7 +81,6 @@ public class GetStudentQuizzesQueryHandlerTests(CustomWebApplicationFactory fact
             instructorId = course.InstructorId!.Value;
         }
 
-        // Enroll student and create quiz
         EnsureAdminContext();
         var enrollResult = await mediator.Send(new EnrollStudentInCourseCommand(courseId, studentId));
         if (enrollResult.IsError)

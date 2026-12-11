@@ -123,7 +123,6 @@ public class EnrollmentControllerTests(CustomWebApplicationFactory factory) : IC
             .SortByDescending(s => s.PersonalInformation.Email).FirstAsync();
         var course = await mongoContext.Courses.Find(_ => true).FirstAsync();
 
-        // Ensure enrollment exists
         var request = new EnrollStudentInCourseRequest(course.Id);
         await client.PostAsJsonAsync($"/students/{student.Id}/enrollments", request);
 

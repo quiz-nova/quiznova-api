@@ -8,7 +8,6 @@ public abstract class ManuallyGradedQuestion<TAnswer> : Question<TAnswer>
 {
     public int? Score { get; private set; }
 
-    // Required By Ef core
     [SetsRequiredMembers]
     protected ManuallyGradedQuestion()
     {

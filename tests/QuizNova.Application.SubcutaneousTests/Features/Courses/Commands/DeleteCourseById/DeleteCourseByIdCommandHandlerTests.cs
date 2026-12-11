@@ -60,7 +60,6 @@ public class DeleteCourseByIdCommandHandlerTests(CustomWebApplicationFactory fac
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create a course first
         var createResult = await mediator.Send(new CreateCourseCommand(
             Name: "Course To Delete",
             InstructorId: null,
@@ -75,7 +74,6 @@ public class DeleteCourseByIdCommandHandlerTests(CustomWebApplicationFactory fac
         // Assert
         deleteResult.IsSuccess.Should().BeTrue();
 
-        // Verify removed from database
         using var scope = factory.Services.CreateScope();
         var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
         var courseInDb = await mongoContext.Courses.Find(c => c.Id == courseId).FirstOrDefaultAsync();
@@ -89,7 +87,6 @@ public class DeleteCourseByIdCommandHandlerTests(CustomWebApplicationFactory fac
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create a course first
         var createResult = await mediator.Send(new CreateCourseCommand(
             Name: "Course Delete Twice",
             InstructorId: null,
@@ -109,7 +106,6 @@ public class DeleteCourseByIdCommandHandlerTests(CustomWebApplicationFactory fac
         deleteResult2.IsError.Should().BeTrue();
         deleteResult2.TopError.Code.Should().Be(ApplicationErrors.CourseNotFound(Guid.Empty).Code);
 
-        // Verify absent in database
         using var scope = factory.Services.CreateScope();
         var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
         var courseInDb = await mongoContext.Courses.Find(c => c.Id == courseId).FirstOrDefaultAsync();

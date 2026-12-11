@@ -18,7 +18,6 @@ namespace QuizNova.Application.SubcutaneousTests.Features.Quizzes.Queries.GetAll
 public class GetAllQuizzesQueryHandlerTests(CustomWebApplicationFactory factory)
     : IClassFixture<CustomWebApplicationFactory>
 {
-    // --- Validation tests ---
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
@@ -73,7 +72,6 @@ public class GetAllQuizzesQueryHandlerTests(CustomWebApplicationFactory factory)
             e.Description == ValidationMessages.Pagination.SearchTermMax(200));
     }
 
-    // --- Handler tests ---
     [Fact]
     public async Task Handle_WithDefaultPagination_ShouldReturnPaginatedList()
     {

@@ -30,7 +30,6 @@ public class EnrollStudentInCourseCommandHandlerTests(CustomWebApplicationFactor
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create a student
         var studentEmail = $"student_{Guid.NewGuid()}@example.com";
         var studentPhone = $"+1{Guid.NewGuid().ToString()[..10]}";
         var studentResult = await mediator.Send(new CreateStudentCommand(
@@ -40,7 +39,6 @@ public class EnrollStudentInCourseCommandHandlerTests(CustomWebApplicationFactor
         studentResult.IsSuccess.Should().BeTrue();
         var studentId = studentResult.Value.Id;
 
-        // 2. Create a course
         var courseResult = await mediator.Send(new CreateCourseCommand(
             Name: "Enrollment Course",
             InstructorId: null,
@@ -56,7 +54,6 @@ public class EnrollStudentInCourseCommandHandlerTests(CustomWebApplicationFactor
         enrollResult.IsSuccess.Should()
             .BeTrue($"because enrollment should succeed, but failed with: {enrollResult.TopError.Description}");
 
-        // Verify enrollment exists in database
         using var scope = factory.Services.CreateScope();
         var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
         var enrollment = await mongoContext.Enrollments.Find(e => e.StudentId == studentId && e.CourseId == courseId).FirstOrDefaultAsync();
@@ -120,7 +117,6 @@ public class EnrollStudentInCourseCommandHandlerTests(CustomWebApplicationFactor
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create a real course
         var courseResult = await mediator.Send(new CreateCourseCommand(
             Name: "Course For Bad Student",
             InstructorId: null,
@@ -129,7 +125,6 @@ public class EnrollStudentInCourseCommandHandlerTests(CustomWebApplicationFactor
         courseResult.IsSuccess.Should().BeTrue();
         var courseId = courseResult.Value.Id;
 
-        // 2. Use a non-existent student ID
         var command = new EnrollStudentInCourseCommand(courseId, Guid.NewGuid());
 
         // Act
@@ -147,7 +142,6 @@ public class EnrollStudentInCourseCommandHandlerTests(CustomWebApplicationFactor
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create a student
         var studentEmail = $"student_{Guid.NewGuid()}@example.com";
         var studentPhone = $"+1{Guid.NewGuid().ToString()[..10]}";
         var studentResult = await mediator.Send(new CreateStudentCommand(
@@ -157,7 +151,6 @@ public class EnrollStudentInCourseCommandHandlerTests(CustomWebApplicationFactor
         studentResult.IsSuccess.Should().BeTrue();
         var studentId = studentResult.Value.Id;
 
-        // 2. Create a course
         var courseResult = await mediator.Send(new CreateCourseCommand(
             Name: "Course To Complete",
             InstructorId: null,
@@ -166,7 +159,6 @@ public class EnrollStudentInCourseCommandHandlerTests(CustomWebApplicationFactor
         courseResult.IsSuccess.Should().BeTrue();
         var courseId = courseResult.Value.Id;
 
-        // 3. Mark course as completed directly via DbContext
         using (var scope = factory.Services.CreateScope())
         {
             var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
@@ -176,7 +168,7 @@ public class EnrollStudentInCourseCommandHandlerTests(CustomWebApplicationFactor
             await mongoContext.Courses.ReplaceOneAsync(c => c.Id == courseId, course);
         }
 
-        // Act — try to enroll in a completed course
+        // Act
         var actMediator = factory.CreateMediator();
         var enrollResult = await actMediator.Send(new EnrollStudentInCourseCommand(courseId, studentId));
 
@@ -192,7 +184,6 @@ public class EnrollStudentInCourseCommandHandlerTests(CustomWebApplicationFactor
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create a student
         var studentEmail = $"student_{Guid.NewGuid()}@example.com";
         var studentPhone = $"+1{Guid.NewGuid().ToString()[..10]}";
         var studentResult = await mediator.Send(new CreateStudentCommand(
@@ -202,7 +193,6 @@ public class EnrollStudentInCourseCommandHandlerTests(CustomWebApplicationFactor
         studentResult.IsSuccess.Should().BeTrue();
         var studentId = studentResult.Value.Id;
 
-        // 2. Create a course
         var courseResult = await mediator.Send(new CreateCourseCommand(
             Name: "Course Duplicate Enroll",
             InstructorId: null,
@@ -213,7 +203,7 @@ public class EnrollStudentInCourseCommandHandlerTests(CustomWebApplicationFactor
 
         var enrollCommand = new EnrollStudentInCourseCommand(courseId, studentId);
 
-        // Act — enroll once (succeeds), then again (should fail)
+        // Act
         var firstEnroll = await mediator.Send(enrollCommand);
         var secondEnroll = await mediator.Send(enrollCommand);
 

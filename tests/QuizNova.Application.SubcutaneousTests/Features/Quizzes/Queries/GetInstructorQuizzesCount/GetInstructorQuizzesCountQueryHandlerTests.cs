@@ -17,7 +17,6 @@ namespace QuizNova.Application.SubcutaneousTests.Features.Quizzes.Queries.GetIns
 public class GetInstructorQuizzesCountQueryHandlerTests(CustomWebApplicationFactory factory)
     : IClassFixture<CustomWebApplicationFactory>
 {
-    // --- Validation tests ---
     [Fact]
     public async Task Handle_WithEmptyInstructorId_ShouldReturnValidationError()
     {
@@ -32,7 +31,6 @@ public class GetInstructorQuizzesCountQueryHandlerTests(CustomWebApplicationFact
             e.Description == GetInstructorQuizzesCountQueryValidator.ErrorMessages.InstructorIdRequired);
     }
 
-    // --- Domain tests ---
     [Fact]
     public async Task Handle_WithNonExistentInstructor_ShouldReturnNotFoundError()
     {

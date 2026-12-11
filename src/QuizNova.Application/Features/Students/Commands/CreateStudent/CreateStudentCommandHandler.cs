@@ -63,7 +63,6 @@ public sealed class CreateStudentCommandHandler(
             return ApplicationErrors.UserPhoneNumberAlreadyExists(request.PersonalInformation.PhoneNumber);
         }
 
-        // 1. Register User in Identity Database
         var identityResult = await authService.RegisterUserAsync(
             request.PersonalInformation.Email,
             request.Password,
@@ -78,7 +77,6 @@ public sealed class CreateStudentCommandHandler(
 
         var userId = Guid.Parse(identityResult.Value);
 
-        // 2. Create PersonalInformation Domain Value Object
         var personalInformationResult = PersonalInformation.Create(
             request.PersonalInformation.Name,
             request.PersonalInformation.Email,
@@ -92,7 +90,6 @@ public sealed class CreateStudentCommandHandler(
             return personalInformationResult.TopError;
         }
 
-        // 3. Create Student Domain Aggregate
         var createStudentResult = Student.Create(
             userId,
             personalInformationResult.Value);

@@ -57,7 +57,6 @@ public class GetQuizByIdQueryHandlerTests(CustomWebApplicationFactory factory)
         var course = CourseFactory.CreateCourse(instructorId: instructor.Id).Value;
         var quiz = QuizFactory.CreateQuiz(course: course, instructorId: instructor.Id, title: "Special Quiz Title").Value;
 
-        // Save directly to DB
         using (var scope = factory.Services.CreateScope())
         {
             var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();

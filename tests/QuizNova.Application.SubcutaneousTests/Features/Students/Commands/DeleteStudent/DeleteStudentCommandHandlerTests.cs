@@ -62,7 +62,6 @@ public class DeleteStudentCommandHandlerTests(CustomWebApplicationFactory factor
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create a valid Student first
         var uniqueEmail = $"student_{Guid.NewGuid()}@example.com";
         var uniquePhone = $"+1{Guid.NewGuid().ToString()[..10]}";
         var createCommand =
@@ -81,7 +80,6 @@ public class DeleteStudentCommandHandlerTests(CustomWebApplicationFactory factor
         // Assert
         deleteResult.IsSuccess.Should().BeTrue();
 
-        // Verify removed from database
         using var scope = factory.Services.CreateScope();
         var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
         var studentInDb = await mongoContext.Users.Find(u => u.UserRole == UserRole.Student && u.Id == studentId).FirstOrDefaultAsync();
@@ -95,7 +93,6 @@ public class DeleteStudentCommandHandlerTests(CustomWebApplicationFactory factor
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create a valid Student first
         var uniqueEmail = $"student_{Guid.NewGuid()}@example.com";
         var uniquePhone = $"+1{Guid.NewGuid().ToString()[..10]}";
         var createCommand =

@@ -26,7 +26,6 @@ public class CreateQuizCommandHandlerTests(CustomWebApplicationFactory factory)
         new CreateTfCommand("Q3 Tf", 1, true),
     ];
 
-    // --- Validation layer tests ---
     [Fact]
     public async Task Handle_WithEmptyTitle_ShouldReturnValidationError()
     {
@@ -150,7 +149,6 @@ public class CreateQuizCommandHandlerTests(CustomWebApplicationFactory factory)
             e.Description == CreateQuizCommandValidator.ErrorMessages.QuestionsRequired);
     }
 
-    // --- Domain Rules / Handler level tests ---
     [Fact]
     public async Task Handle_WithZeroQuestions_ShouldReturnDomainError()
     {
@@ -233,7 +231,6 @@ public class CreateQuizCommandHandlerTests(CustomWebApplicationFactory factory)
         }
     }
 
-    // --- Authorization testing via HTTP pipeline ---
     [Fact]
     public async Task CreateQuiz_AsAdmin_ShouldReturnForbidden()
     {

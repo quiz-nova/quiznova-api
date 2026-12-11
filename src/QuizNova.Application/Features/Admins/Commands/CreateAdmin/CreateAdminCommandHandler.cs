@@ -68,7 +68,6 @@ public sealed class CreateAdminCommandHandler(
             return ApplicationErrors.UserPhoneNumberAlreadyExists(request.PersonalInformation.PhoneNumber);
         }
 
-        // 1. Register User in Identity Database
         var identityResult = await authService.RegisterUserAsync(
             request.PersonalInformation.Email,
             request.Password,
@@ -83,7 +82,6 @@ public sealed class CreateAdminCommandHandler(
 
         var userId = Guid.Parse(identityResult.Value);
 
-        // 2. Create PersonalInformation Domain Value Object
         var personalInformationResult = PersonalInformation.Create(
             request.PersonalInformation.Name,
             request.PersonalInformation.Email,
@@ -96,7 +94,6 @@ public sealed class CreateAdminCommandHandler(
             return personalInformationResult.TopError;
         }
 
-        // 3. Create Admin Domain Aggregate
         var createAdminResult = Admin.Create(
             userId,
             personalInformationResult.Value);

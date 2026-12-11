@@ -70,7 +70,6 @@ public class GradingControllerTests(CustomWebApplicationFactory factory) : IClas
         using var client = factory.CreateAppHttpClient();
         await client.AuthenticateAsync(TestUsers.Instructor1.User.Email!, TestUsers.Instructor1.Password, "Instructor");
 
-        // Seed an answer belonging to this instructor
         await SeedManualAnswerAsync(TestUsers.Instructor1.User.Email!);
 
         // Act
@@ -131,7 +130,6 @@ public class GradingControllerTests(CustomWebApplicationFactory factory) : IClas
 
         var (_, answerId, _) = await SeedManualAnswerAsync(TestUsers.Instructor1.User.Email!);
 
-        // Negative score is invalid
         var request = new GradeQuestionRequest(-5, "Score is invalid.");
 
         // Act
@@ -170,12 +168,10 @@ public class GradingControllerTests(CustomWebApplicationFactory factory) : IClas
         var secondRequest = new GradeQuestionRequest(9, "Trying to grade a second time");
 
         // Act
-        // 1. Grade the first time
         var firstResponse =
             await client.PutAsJsonAsync($"/quiz-attempts/manually-graded-answers/{answerId}", firstRequest);
         firstResponse.StatusCode.Should().Be(HttpStatusCode.NoContent, await firstResponse.Content.ReadAsStringAsync());
 
-        // 2. Grade a second time (should be refused!)
         var secondResponse =
             await client.PutAsJsonAsync($"/quiz-attempts/manually-graded-answers/{answerId}", secondRequest);
 

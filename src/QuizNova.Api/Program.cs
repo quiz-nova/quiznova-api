@@ -22,7 +22,7 @@ builder.Services.AddApplication();
 
 builder.Services.AddInfrastructure(builder.Configuration);
 
-builder.Services.AddApi(builder.Configuration);
+builder.Services.AddApi();
 
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<AppDbContext>()
@@ -96,5 +96,4 @@ app.MapControllers();
 
 app.MapHub<ChatHub>("/chat");
 
-// app.MapAllEndpoints();
 app.Run();

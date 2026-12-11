@@ -29,8 +29,7 @@ namespace QuizNova.Api;
 public static class DependencyInjection
 {
     public static IServiceCollection AddApi(
-        this IServiceCollection services,
-        IConfiguration configuration)
+        this IServiceCollection services)
     {
         services.AddControllerWithJsonConfiguration();
         services.Configure<ForwardedHeadersOptions>(options =>
@@ -105,16 +104,6 @@ public static class DependencyInjection
         services.AddSignalR();
         services.AddCustomResponseCompression();
         services.AddIdentityInfrastructure();
-
-        services.AddOptions<PostgresSettings>()
-            .Bind(configuration.GetSection(PostgresSettings.SectionName))
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
-
-        services.AddOptions<MongoDbSettings>()
-            .Bind(configuration.GetSection(MongoDbSettings.SectionName))
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
 
         return services;
     }
@@ -198,13 +187,6 @@ public static class DependencyInjection
             options.JsonSerializerOptions.AllowOutOfOrderMetadataProperties = true;
         });
 
-        services.ConfigureHttpJsonOptions(options =>
-        {
-            options.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
-            options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-            options.SerializerOptions.AllowOutOfOrderMetadataProperties = true;
-        });
-
         return services;
     }
 
@@ -261,7 +243,7 @@ public static class DependencyInjection
                 tracing.AddNpgsql()
                        .AddSource("MongoDB.Driver.Core.Extensions.DiagnosticSources");
 
-                // export the traces to the endpoint defined in OTEL_EXPORTER_OTLP_ENDPOINT defined in compose that will go to the seq
+                // export traces via OTLP
                 tracing.AddOtlpExporter();
             }).WithMetrics(metrics =>
             {

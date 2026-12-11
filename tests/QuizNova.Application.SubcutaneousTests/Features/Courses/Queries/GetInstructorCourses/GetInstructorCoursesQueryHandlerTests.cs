@@ -59,7 +59,6 @@ public class GetInstructorCoursesQueryHandlerTests(CustomWebApplicationFactory f
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // Create an instructor
         var email = $"inst_{Guid.NewGuid()}@test.com";
         var phone = $"+1{Guid.NewGuid().ToString()[..10]}";
         var instructorResult = await mediator.Send(new CreateInstructorCommand(
@@ -69,7 +68,6 @@ public class GetInstructorCoursesQueryHandlerTests(CustomWebApplicationFactory f
         instructorResult.IsSuccess.Should().BeTrue();
         var instructorId = instructorResult.Value.Id;
 
-        // Create a course assigned to this instructor
         var courseResult = await mediator.Send(new CreateCourseCommand(
             Name: "Instructor Course Query Test",
             InstructorId: instructorId,

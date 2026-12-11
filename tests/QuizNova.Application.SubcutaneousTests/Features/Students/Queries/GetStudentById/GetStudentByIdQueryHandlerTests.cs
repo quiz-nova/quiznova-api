@@ -52,13 +52,11 @@ public class GetStudentByIdQueryHandlerTests(CustomWebApplicationFactory factory
         // Arrange
         var mediator = factory.CreateMediator();
 
-        // 1. Create a Student
         var student = StudentFactory.CreateStudent(
             personalInformation: PersonalInformationFactory.CreatePersonalInformation(
                 name: "Existing Student",
                 email: $"student_{Guid.NewGuid()}@example.com")).Value;
 
-        // 2. Save directly to DB
         using (var scope = factory.Services.CreateScope())
         {
             var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();

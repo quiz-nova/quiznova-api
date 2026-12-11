@@ -19,7 +19,6 @@ public class AddQuestionCommandHandlerTests(CustomWebApplicationFactory factory)
 {
     private readonly CreateQuestionCommand _validQuestion = new CreateTfCommand("Valid Tf Question", 1, true);
 
-    // --- Validation tests ---
     [Fact]
     public async Task Handle_WithEmptyQuizId_ShouldReturnValidationError()
     {
@@ -64,7 +63,6 @@ public class AddQuestionCommandHandlerTests(CustomWebApplicationFactory factory)
             e.Description == CreateQuestionCommandValidator.ErrorMessages.MarksRange);
     }
 
-    // --- Domain tests ---
     [Fact]
     public async Task Handle_WithNonExistentQuiz_ShouldReturnQuizNotFoundError()
     {

@@ -5,6 +5,7 @@ namespace QuizNova.Api.Infrastructure;
 
 public class GlobalExceptionHandler(
     IProblemDetailsService problemDetailsService,
+    IHostEnvironment environment,
     ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
@@ -14,7 +15,7 @@ public class GlobalExceptionHandler(
     {
         httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
 
-        logger.LogCritical(exception, "An unxpected error occurred: {Exception}", exception.Message);
+        logger.LogCritical(exception, "An unexpected error occurred: {Exception}", exception.Message);
 
         return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
         {
@@ -24,7 +25,7 @@ public class GlobalExceptionHandler(
             {
                 Type = exception.GetType().Name,
                 Title = "Application error",
-                Detail = exception.Message,
+                Detail = environment.IsDevelopment() ? exception.Message : "An unexpected error occurred.",
             },
         });
     }

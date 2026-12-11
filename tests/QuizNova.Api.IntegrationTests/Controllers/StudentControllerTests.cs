@@ -204,11 +204,11 @@ public class StudentControllerTests(CustomWebApplicationFactory factory) : IClas
             "01188888888",
             "Student");
 
-        // Act - First call
+        // Act
         var response1 = await client.PostAsJsonAsync("/students", request);
         response1.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        // Act - Second call
+        // Act
         var response2 = await client.PostAsJsonAsync("/students", request);
 
         // Assert
@@ -280,7 +280,6 @@ public class StudentControllerTests(CustomWebApplicationFactory factory) : IClas
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        // Verify indeed deleted
         var getResponse = await client.GetAsync($"/students/{created.Id}");
         getResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
@@ -317,11 +316,11 @@ public class StudentControllerTests(CustomWebApplicationFactory factory) : IClas
         createResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var created = await createResponse.Content.ReadFromJsonAsync<StudentDto>();
 
-        // Act - First delete
+        // Act
         var response1 = await client.DeleteAsync($"/students/{created!.Id}");
         response1.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        // Act - Second delete
+        // Act
         var response2 = await client.DeleteAsync($"/students/{created.Id}");
 
         // Assert

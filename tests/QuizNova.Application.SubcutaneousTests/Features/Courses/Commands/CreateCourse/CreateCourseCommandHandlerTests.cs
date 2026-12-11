@@ -43,7 +43,6 @@ public class CreateCourseCommandHandlerTests(CustomWebApplicationFactory factory
         result.Value.Should().NotBeNull();
         result.Value.CourseName.Should().Be("Valid Course Name");
 
-        // Verify existence in database
         using var scope = factory.Services.CreateScope();
         var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
         var courseInDb = await mongoContext.Courses.Find(c => c.Id == result.Value.Id).FirstOrDefaultAsync();
@@ -123,8 +122,7 @@ public class CreateCourseCommandHandlerTests(CustomWebApplicationFactory factory
         // Arrange
         EnsureAdminContext();
 
-        // " AB " has raw length 4 — passes FluentValidation MinimumLength(3)
-        // but domain trims it to "AB" (2 pure chars) and rejects it
+        // " AB " passes FluentValidation MinimumLength(3), but domain trims to "AB" and rejects it
         var mediator = factory.CreateMediator();
         var command = new CreateCourseCommand(
             Name: " AB ",
@@ -159,7 +157,6 @@ public class CreateCourseCommandHandlerTests(CustomWebApplicationFactory factory
         result.IsSuccess.Should()
             .BeTrue($"because 3-char name is at the lower boundary, but failed with: {result.TopError.Description}");
 
-        // Verify existence in database
         using var scope = factory.Services.CreateScope();
         var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
         var courseInDb = await mongoContext.Courses.Find(c => c.Id == result.Value.Id).FirstOrDefaultAsync();
@@ -187,7 +184,6 @@ public class CreateCourseCommandHandlerTests(CustomWebApplicationFactory factory
         result.IsSuccess.Should()
             .BeTrue($"because 30-char name is at the upper boundary, but failed with: {result.TopError.Description}");
 
-        // Verify existence in database
         using var scope = factory.Services.CreateScope();
         var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
         var courseInDb = await mongoContext.Courses.Find(c => c.Id == result.Value.Id).FirstOrDefaultAsync();
@@ -298,7 +294,6 @@ public class CreateCourseCommandHandlerTests(CustomWebApplicationFactory factory
         result.IsSuccess.Should()
             .BeTrue($"because equal marks is a valid boundary, but failed with: {result.TopError.Description}");
 
-        // Verify existence in database
         using var scope = factory.Services.CreateScope();
         var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
         var courseInDb = await mongoContext.Courses.Find(c => c.Id == result.Value.Id).FirstOrDefaultAsync();
@@ -335,7 +330,6 @@ public class CreateCourseCommandHandlerTests(CustomWebApplicationFactory factory
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create an instructor first
         var instructorEmail = $"instructor_{Guid.NewGuid()}@example.com";
         var instructorPhone = $"+1{Guid.NewGuid().ToString()[..10]}";
         var createInstructorCommand = new CreateInstructorCommand(
@@ -346,7 +340,6 @@ public class CreateCourseCommandHandlerTests(CustomWebApplicationFactory factory
         instructorResult.IsSuccess.Should().BeTrue();
         var instructorId = instructorResult.Value.Id;
 
-        // 2. Create course with that instructor
         var command = new CreateCourseCommand(
             Name: "Instructed Course",
             InstructorId: instructorId,
@@ -361,7 +354,6 @@ public class CreateCourseCommandHandlerTests(CustomWebApplicationFactory factory
             .BeTrue($"because course with instructor should succeed, but failed with: {result.TopError.Description}");
         result.Value.InstructorId.Should().Be(instructorId);
 
-        // Verify in database
         using var scope = factory.Services.CreateScope();
         var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
         var courseInDb = await mongoContext.Courses.Find(c => c.Id == result.Value.Id).FirstOrDefaultAsync();

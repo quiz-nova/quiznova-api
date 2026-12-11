@@ -370,7 +370,7 @@ public class QuizTests
         Assert.Equal(3, quiz.Questions.Count());
         var questions = quiz.Questions.ToList();
 
-        // Act — delete down to 1 question (should succeed)
+        // Act
         var result1 = quiz.DeleteQuestion(questions[0], course);
         var result2 = quiz.DeleteQuestion(questions[1], course);
         var result3 = quiz.DeleteQuestion(questions[2], course);

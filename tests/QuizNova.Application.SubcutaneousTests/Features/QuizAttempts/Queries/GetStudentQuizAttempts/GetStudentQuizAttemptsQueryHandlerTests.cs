@@ -61,7 +61,6 @@ public class GetStudentQuizAttemptsQueryHandlerTests(CustomWebApplicationFactory
         var quiz = QuizFactory.CreateQuiz(courseId: course.Id, instructorId: instructor.Id).Value;
         var attempt = QuizAttemptFactory.CreateQuizAttempt(quizId: quiz.Id, studentId: student.Id).Value;
 
-        // Save directly to DB
         using (var scope = factory.Services.CreateScope())
         {
             var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();

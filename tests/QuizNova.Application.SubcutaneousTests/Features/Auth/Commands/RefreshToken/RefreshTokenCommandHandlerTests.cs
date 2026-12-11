@@ -44,7 +44,6 @@ public class RefreshTokenCommandHandlerTests(CustomWebApplicationFactory factory
         var mediator = factory.CreateMediator();
         var fakeTime = factory.GetFakeTimeProvider();
 
-        // Login to get initial tokens
         var loginResult = await mediator.Send(
             new LoginCommand("ahmed.nasser@quiznova.local", "Instructor123!", "Instructor"));
         loginResult.IsSuccess.Should().BeTrue();
@@ -65,7 +64,6 @@ public class RefreshTokenCommandHandlerTests(CustomWebApplicationFactory factory
         refreshResult.Value.RefreshToken.Should().NotBeNullOrWhiteSpace();
         refreshResult.Value.RefreshToken.Should().NotBe(originalRefreshToken);
 
-        // Verify DB state: old refresh token is revoked, new one is active
         using var scope = factory.Services.CreateScope();
         var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
 
@@ -84,14 +82,12 @@ public class RefreshTokenCommandHandlerTests(CustomWebApplicationFactory factory
         // Arrange
         var mediator = factory.CreateMediator();
 
-        // Login to get a valid access token
         var loginResult = await mediator.Send(
             new LoginCommand("ahmed.nasser@quiznova.local", "Instructor123!", "Instructor"));
         loginResult.IsSuccess.Should().BeTrue();
 
         var accessToken = loginResult.Value.Token.AccessToken;
 
-        // Insert an expired refresh token directly into the DB
         var expiredRefreshToken = Guid.NewGuid().ToString();
         using (var scope = factory.Services.CreateScope())
         {
@@ -123,7 +119,6 @@ public class RefreshTokenCommandHandlerTests(CustomWebApplicationFactory factory
         // Arrange
         var mediator = factory.CreateMediator();
 
-        // Login to get a valid access token
         var loginResult = await mediator.Send(
             new LoginCommand("ahmed.nasser@quiznova.local", "Instructor123!", "Instructor"));
         loginResult.IsSuccess.Should().BeTrue();
@@ -143,7 +138,6 @@ public class RefreshTokenCommandHandlerTests(CustomWebApplicationFactory factory
         // Arrange
         var mediator = factory.CreateMediator();
 
-        // Login to get a valid refresh token
         var loginResult = await mediator.Send(
             new LoginCommand("ahmed.nasser@quiznova.local", "Instructor123!", "Instructor"));
         loginResult.IsSuccess.Should().BeTrue();
@@ -163,7 +157,6 @@ public class RefreshTokenCommandHandlerTests(CustomWebApplicationFactory factory
         // Arrange
         var mediator = factory.CreateMediator();
 
-        // Login to get tokens
         var loginResult = await mediator.Send(
             new LoginCommand("ahmed.nasser@quiznova.local", "Instructor123!", "Instructor"));
         loginResult.IsSuccess.Should().BeTrue();
@@ -171,7 +164,6 @@ public class RefreshTokenCommandHandlerTests(CustomWebApplicationFactory factory
         var accessToken = loginResult.Value.Token.AccessToken;
         var refreshToken = loginResult.Value.Token.RefreshToken;
 
-        // Manually revoke the refresh token in the DB
         using (var scope = factory.Services.CreateScope())
         {
             var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();

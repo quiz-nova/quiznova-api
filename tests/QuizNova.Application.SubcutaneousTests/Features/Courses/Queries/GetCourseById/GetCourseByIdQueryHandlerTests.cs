@@ -51,10 +51,8 @@ public class GetCourseByIdQueryHandlerTests(CustomWebApplicationFactory factory)
         // Arrange
         var mediator = factory.CreateMediator();
 
-        // 1. Create a Course
         var course = CourseFactory.CreateCourse(name: "GetCourseById Test").Value;
 
-        // 2. Save directly to DB
         using (var scope = factory.Services.CreateScope())
         {
             var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();

@@ -15,7 +15,6 @@ namespace QuizNova.Application.SubcutaneousTests.Features.Auth.Commands.Login;
 public class LoginCommandHandlerTests(CustomWebApplicationFactory factory)
     : IClassFixture<CustomWebApplicationFactory>
 {
-    // --- Validation layer tests ---
     [Fact]
     public async Task Handle_WithAllEmptyFields_ShouldReturnValidationErrors()
     {
@@ -155,7 +154,6 @@ public class LoginCommandHandlerTests(CustomWebApplicationFactory factory)
             e.Description == LoginCommandValidator.ErrorMessages.PasswordSpecial);
     }
 
-    // --- Handler layer tests ---
     [Fact]
     public async Task Handle_WithInvalidRole_ShouldReturnError()
     {
@@ -187,7 +185,6 @@ public class LoginCommandHandlerTests(CustomWebApplicationFactory factory)
         result.Value.Token.RefreshToken.Should().NotBeNullOrWhiteSpace();
         result.Value.User.Role.Should().Be("Instructor");
 
-        // Verify DB state: refresh token exists and is active
         using var scope = factory.Services.CreateScope();
         var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
         var storedToken = await mongoContext.UserRefreshTokens
@@ -203,7 +200,6 @@ public class LoginCommandHandlerTests(CustomWebApplicationFactory factory)
         // Arrange
         var mediator = factory.CreateMediator();
 
-        // Count existing refresh tokens before the attempt
         int tokenCountBefore;
         using (var scope = factory.Services.CreateScope())
         {
@@ -220,7 +216,6 @@ public class LoginCommandHandlerTests(CustomWebApplicationFactory factory)
         result.IsError.Should().BeTrue();
         result.TopError.Code.Should().Be("Auth.InvalidCredentials");
 
-        // Verify DB state: no new refresh tokens were created
         using var scopeAfter = factory.Services.CreateScope();
         var dbContextAfter = scopeAfter.ServiceProvider.GetRequiredService<IMongoDbContext>();
         var tokenCountAfter = (int)await dbContextAfter.UserRefreshTokens.CountDocumentsAsync(_ => true);

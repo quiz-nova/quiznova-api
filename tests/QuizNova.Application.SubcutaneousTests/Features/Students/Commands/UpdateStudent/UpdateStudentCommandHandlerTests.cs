@@ -65,7 +65,6 @@ public class UpdateStudentCommandHandlerTests(CustomWebApplicationFactory factor
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create a valid Student first
         var uniqueEmail1 = $"student_{Guid.NewGuid()}@example.com";
         var uniquePhone1 = $"+1{Guid.NewGuid().ToString()[..10]}";
         var createCommand = new CreateStudentCommand(
@@ -77,7 +76,6 @@ public class UpdateStudentCommandHandlerTests(CustomWebApplicationFactory factor
 
         var studentId = createResult.Value.Id;
 
-        // 2. Prepare Update Command
         var uniqueEmail2 = $"student_{Guid.NewGuid()}@example.com";
         var uniquePhone2 = $"+1{Guid.NewGuid().ToString()[..10]}";
         var updateCommand = new UpdateStudentCommand(
@@ -92,7 +90,6 @@ public class UpdateStudentCommandHandlerTests(CustomWebApplicationFactory factor
         updateResult.Value.PersonalInformation.Name.Should().Be("Updated Student Name");
         updateResult.Value.PersonalInformation.Email.Should().Be(uniqueEmail2);
 
-        // Verify updated in database
         using var scope = factory.Services.CreateScope();
         var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
         var studentInDb = await mongoContext.Users.Find(u => u.UserRole == UserRole.Student && u.Id == studentId).FirstOrDefaultAsync();
@@ -110,7 +107,6 @@ public class UpdateStudentCommandHandlerTests(CustomWebApplicationFactory factor
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // Create Student
         var uniqueEmail = $"student_{Guid.NewGuid()}@example.com";
         var uniquePhone = $"+1{Guid.NewGuid().ToString()[..10]}";
         var createCommand = new CreateStudentCommand(
@@ -120,7 +116,6 @@ public class UpdateStudentCommandHandlerTests(CustomWebApplicationFactory factor
         var createResult = await mediator.Send(createCommand);
         var studentId = createResult.Value.Id;
 
-        // Update with name too short
         var updateCommand = new UpdateStudentCommand(
             studentId,
             new PersonalInformationDto("Ab", uniqueEmail, uniquePhone));
@@ -142,7 +137,6 @@ public class UpdateStudentCommandHandlerTests(CustomWebApplicationFactory factor
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create Student A
         var emailA = $"student_{Guid.NewGuid()}@example.com";
         var phoneA = $"+1{Guid.NewGuid().ToString()[..10]}";
         var createA = new CreateStudentCommand(
@@ -152,7 +146,6 @@ public class UpdateStudentCommandHandlerTests(CustomWebApplicationFactory factor
         var resA = await mediator.Send(createA);
         resA.IsSuccess.Should().BeTrue();
 
-        // 2. Create Student B
         var emailB = $"student_{Guid.NewGuid()}@example.com";
         var phoneB = $"+1{Guid.NewGuid().ToString()[..10]}";
         var createB = new CreateStudentCommand(
@@ -162,7 +155,6 @@ public class UpdateStudentCommandHandlerTests(CustomWebApplicationFactory factor
         var resB = await mediator.Send(createB);
         var studentBId = resB.Value.Id;
 
-        // 3. Try to update Student B's email to match Student A
         var updateCommand = new UpdateStudentCommand(
             studentBId,
             new PersonalInformationDto("Student B Updated", emailA, phoneB));
@@ -182,7 +174,6 @@ public class UpdateStudentCommandHandlerTests(CustomWebApplicationFactory factor
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create Student A
         var emailA = $"student_{Guid.NewGuid()}@example.com";
         var phoneA = $"+1{Guid.NewGuid().ToString()[..10]}";
         var createA = new CreateStudentCommand(
@@ -192,7 +183,6 @@ public class UpdateStudentCommandHandlerTests(CustomWebApplicationFactory factor
         var resA = await mediator.Send(createA);
         resA.IsSuccess.Should().BeTrue();
 
-        // 2. Create Student B
         var emailB = $"student_{Guid.NewGuid()}@example.com";
         var phoneB = $"+1{Guid.NewGuid().ToString()[..10]}";
         var createB = new CreateStudentCommand(
@@ -202,7 +192,6 @@ public class UpdateStudentCommandHandlerTests(CustomWebApplicationFactory factor
         var resB = await mediator.Send(createB);
         var studentBId = resB.Value.Id;
 
-        // 3. Try to update Student B's phone number to match Student A
         var updateCommand = new UpdateStudentCommand(
             studentBId,
             new PersonalInformationDto("Student B Updated", emailB, phoneA));

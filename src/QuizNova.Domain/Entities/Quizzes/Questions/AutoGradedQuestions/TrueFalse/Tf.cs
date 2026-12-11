@@ -10,7 +10,6 @@ public class Tf : AutoGradedQuestion<bool>
 {
     public bool CorrectChoice { get; private set; }
 
-    // Required by Entity Framework Core
     [SetsRequiredMembers]
     private Tf()
     {

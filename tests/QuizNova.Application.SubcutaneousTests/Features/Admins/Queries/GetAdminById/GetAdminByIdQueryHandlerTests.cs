@@ -52,13 +52,11 @@ public class GetAdminByIdQueryHandlerTests(CustomWebApplicationFactory factory)
         // Arrange
         var mediator = factory.CreateMediator();
 
-        // 1. Create an Admin
         var admin = AdminFactory.Create(
             personalInformation: PersonalInformationFactory.CreatePersonalInformation(
                 name: "Existing Admin",
                 email: $"admin_{Guid.NewGuid()}@example.com")).Value;
 
-        // 2. Save to DB
         using (var scope = factory.Services.CreateScope())
         {
             var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();

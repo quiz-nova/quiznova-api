@@ -15,7 +15,6 @@ namespace QuizNova.Application.SubcutaneousTests.Features.Quizzes.Commands.Updat
 public class UpdateQuizMetadataCommandHandlerTests(CustomWebApplicationFactory factory)
     : IClassFixture<CustomWebApplicationFactory>
 {
-    // --- Validation tests ---
     [Fact]
     public async Task Handle_WithEmptyQuizId_ShouldReturnValidationError()
     {
@@ -91,7 +90,6 @@ public class UpdateQuizMetadataCommandHandlerTests(CustomWebApplicationFactory f
             e.Description == UpdateQuizMetadataCommandValidator.ErrorMessages.EndsAtAfterStart);
     }
 
-    // --- Domain tests ---
     [Fact]
     public async Task Handle_WithNonExistentQuiz_ShouldReturnQuizNotFoundError()
     {
@@ -116,7 +114,6 @@ public class UpdateQuizMetadataCommandHandlerTests(CustomWebApplicationFactory f
             var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
             var course = await mongoContext.Courses.Find(_ => true).FirstAsync();
 
-            // Create and save an active quiz
             var quiz = QuizFactory.CreateQuiz(
                 courseId: course.Id,
                 instructorId: course.InstructorId!.Value,
@@ -149,7 +146,6 @@ public class UpdateQuizMetadataCommandHandlerTests(CustomWebApplicationFactory f
             var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
             var course = await mongoContext.Courses.Find(_ => true).FirstAsync();
 
-            // Create a completed quiz
             var quiz = QuizFactory.CreateQuiz(
                 courseId: course.Id,
                 instructorId: course.InstructorId!.Value,
@@ -181,10 +177,8 @@ public class UpdateQuizMetadataCommandHandlerTests(CustomWebApplicationFactory f
         {
             var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
 
-            // Find a course that isn't completed
             var course = await mongoContext.Courses.Find(_ => true).FirstAsync();
 
-            // Create a scheduled quiz explicitly (future start date)
             var quiz = QuizFactory.CreateQuiz(
                 courseId: course.Id,
                 instructorId: course.InstructorId!.Value,
@@ -217,10 +211,8 @@ public class UpdateQuizMetadataCommandHandlerTests(CustomWebApplicationFactory f
         {
             var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
 
-            // Find a course that isn't completed
             var course = await mongoContext.Courses.Find(_ => true).FirstAsync();
 
-            // Create a scheduled quiz explicitly
             var quiz = QuizFactory.CreateQuiz(
                 courseId: course.Id,
                 instructorId: course.InstructorId!.Value,

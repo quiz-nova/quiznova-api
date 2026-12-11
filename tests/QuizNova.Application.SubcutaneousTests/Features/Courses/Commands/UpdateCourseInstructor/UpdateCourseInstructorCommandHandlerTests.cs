@@ -62,7 +62,6 @@ public class UpdateCourseInstructorCommandHandlerTests(CustomWebApplicationFacto
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create a course
         var createCourseResult = await mediator.Send(new CreateCourseCommand(
             Name: "Course No Instructor",
             InstructorId: null,
@@ -71,7 +70,6 @@ public class UpdateCourseInstructorCommandHandlerTests(CustomWebApplicationFacto
         createCourseResult.IsSuccess.Should().BeTrue();
         var courseId = createCourseResult.Value.Id;
 
-        // 2. Try to assign a non-existent instructor
         var command = new UpdateCourseInstructorCommand(courseId, Guid.NewGuid());
 
         // Act
@@ -89,7 +87,6 @@ public class UpdateCourseInstructorCommandHandlerTests(CustomWebApplicationFacto
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create an instructor
         var instructorEmail = $"instructor_{Guid.NewGuid()}@example.com";
         var instructorPhone = $"+1{Guid.NewGuid().ToString()[..10]}";
         var instructorResult = await mediator.Send(new CreateInstructorCommand(
@@ -99,7 +96,6 @@ public class UpdateCourseInstructorCommandHandlerTests(CustomWebApplicationFacto
         instructorResult.IsSuccess.Should().BeTrue();
         var instructorId = instructorResult.Value.Id;
 
-        // 2. Create a course without instructor
         var courseResult = await mediator.Send(new CreateCourseCommand(
             Name: "Course For Update",
             InstructorId: null,
@@ -116,7 +112,6 @@ public class UpdateCourseInstructorCommandHandlerTests(CustomWebApplicationFacto
             .BeTrue($"because update should succeed, but failed with: {updateResult.TopError.Description}");
         updateResult.Value.InstructorId.Should().Be(instructorId);
 
-        // Verify in database
         using var scope = factory.Services.CreateScope();
         var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
         var courseInDb = await mongoContext.Courses.Find(c => c.Id == courseId).FirstOrDefaultAsync();
@@ -131,7 +126,6 @@ public class UpdateCourseInstructorCommandHandlerTests(CustomWebApplicationFacto
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create an instructor
         var instructorEmail = $"instructor_{Guid.NewGuid()}@example.com";
         var instructorPhone = $"+1{Guid.NewGuid().ToString()[..10]}";
         var instructorResult = await mediator.Send(new CreateInstructorCommand(
@@ -141,7 +135,6 @@ public class UpdateCourseInstructorCommandHandlerTests(CustomWebApplicationFacto
         instructorResult.IsSuccess.Should().BeTrue();
         var instructorId = instructorResult.Value.Id;
 
-        // 2. Create a course WITH that instructor
         var courseResult = await mediator.Send(new CreateCourseCommand(
             Name: "Course Remove Instructor",
             InstructorId: instructorId,
@@ -150,7 +143,7 @@ public class UpdateCourseInstructorCommandHandlerTests(CustomWebApplicationFacto
         courseResult.IsSuccess.Should().BeTrue();
         var courseId = courseResult.Value.Id;
 
-        // Act — set instructor to null (unassign)
+        // Act
         var updateResult = await mediator.Send(new UpdateCourseInstructorCommand(courseId, null));
 
         // Assert
@@ -159,7 +152,6 @@ public class UpdateCourseInstructorCommandHandlerTests(CustomWebApplicationFacto
                 $"because removing instructor should succeed, but failed with: {updateResult.TopError.Description}");
         updateResult.Value.InstructorId.Should().BeNull();
 
-        // Verify in database
         using var scope = factory.Services.CreateScope();
         var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
         var courseInDb = await mongoContext.Courses.Find(c => c.Id == courseId).FirstOrDefaultAsync();
@@ -174,7 +166,6 @@ public class UpdateCourseInstructorCommandHandlerTests(CustomWebApplicationFacto
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create a course
         var courseResult = await mediator.Send(new CreateCourseCommand(
             Name: "Completed Course",
             InstructorId: null,
@@ -183,7 +174,6 @@ public class UpdateCourseInstructorCommandHandlerTests(CustomWebApplicationFacto
         courseResult.IsSuccess.Should().BeTrue();
         var courseId = courseResult.Value.Id;
 
-        // 2. Mark course as completed directly via DbContext (no application command for this)
         using (var scope = factory.Services.CreateScope())
         {
             var mongoContext = scope.ServiceProvider.GetRequiredService<IMongoDbContext>();
@@ -193,7 +183,7 @@ public class UpdateCourseInstructorCommandHandlerTests(CustomWebApplicationFacto
             await mongoContext.Courses.ReplaceOneAsync(c => c.Id == courseId, course);
         }
 
-        // Act — try to update instructor on a completed course
+        // Act
         var actMediator = factory.CreateMediator();
         var updateResult = await actMediator.Send(new UpdateCourseInstructorCommand(courseId, null));
 

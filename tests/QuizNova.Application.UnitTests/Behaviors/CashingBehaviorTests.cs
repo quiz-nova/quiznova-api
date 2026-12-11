@@ -104,7 +104,6 @@ public class CachingBehaviorTests
         // Assert
         Assert.True(result.IsError);
 
-        // Inspect received calls manually
         var calls = _cache.ReceivedCalls();
         var setCalls = calls.Where(call =>
             call.GetMethodInfo().Name == nameof(HybridCache.SetAsync) &&

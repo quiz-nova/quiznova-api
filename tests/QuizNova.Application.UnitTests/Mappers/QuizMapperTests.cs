@@ -40,7 +40,6 @@ public class QuizMapperTests
         Assert.Equal(quiz.StartsAtUtc, dto.StartsAtUtc);
         Assert.Equal(quiz.EndsAtUtc, dto.EndsAtUtc);
 
-        // Assert questions mapped
         Assert.NotNull(dto.Questions);
         Assert.Equal(3, dto.Questions.Count);
         Assert.Equal(quiz.Questions.ElementAt(0).Id, dto.Questions.ElementAt(0).Id);

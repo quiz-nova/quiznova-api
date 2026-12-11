@@ -48,7 +48,6 @@ public class GetPendingManualAnswersQueryHandlerTests(CustomWebApplicationFactor
         // Arrange
         var mediator = factory.CreateMediator();
 
-        // 1. Setup instructor matching the TestCurrentUser
         var instructorId = Guid.Parse(TestUsers.Instructor1.User.Id);
         var instructor = InstructorFactory.CreateInstructor(
             id: instructorId,
@@ -58,7 +57,6 @@ public class GetPendingManualAnswersQueryHandlerTests(CustomWebApplicationFactor
 
         TestCurrentUser.Set(TestUsers.Instructor1.User);
 
-        // 2. Setup Student, Course, Quiz with Manual (Essay) Questions
         var student = StudentFactory.CreateStudent().Value;
         var course = CourseFactory.CreateCourse(instructorId: instructorId).Value;
 
@@ -87,8 +85,6 @@ public class GetPendingManualAnswersQueryHandlerTests(CustomWebApplicationFactor
         var q1 = quizWithPending.Questions.First();
         var q4 = quizAllScored.Questions.First();
 
-        // 3. Setup Attempts
-        // Attempt 1: has unscored essay answer
         var attemptId1 = Guid.NewGuid();
         var unscoredAnswer = AnswerFactory
             .CreateEssayAnswer(studentId: student.Id, questionId: q1.Id, quizAttemptId: attemptId1, score: null).Value;
@@ -96,7 +92,6 @@ public class GetPendingManualAnswersQueryHandlerTests(CustomWebApplicationFactor
             id: attemptId1, studentId: student.Id).Value;
         attemptWithPending.SubmitAnswer(unscoredAnswer);
 
-        // Attempt 2: has scored essay answer
         var attemptId2 = Guid.NewGuid();
         var scoredAnswer = AnswerFactory
             .CreateEssayAnswer(studentId: student.Id, questionId: q4.Id, quizAttemptId: attemptId2, score: 5).Value;

@@ -81,7 +81,6 @@ public class DisenrollStudentFromCourseCommandHandlerTests(CustomWebApplicationF
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create a student
         var studentEmail = $"student_{Guid.NewGuid()}@example.com";
         var studentPhone = $"+1{Guid.NewGuid().ToString()[..10]}";
         var studentResult = await mediator.Send(new CreateStudentCommand(
@@ -91,7 +90,6 @@ public class DisenrollStudentFromCourseCommandHandlerTests(CustomWebApplicationF
         studentResult.IsSuccess.Should().BeTrue();
         var studentId = studentResult.Value.Id;
 
-        // 2. Create a course
         var courseResult = await mediator.Send(new CreateCourseCommand(
             Name: "Course For Remove",
             InstructorId: null,
@@ -100,11 +98,9 @@ public class DisenrollStudentFromCourseCommandHandlerTests(CustomWebApplicationF
         courseResult.IsSuccess.Should().BeTrue();
         var courseId = courseResult.Value.Id;
 
-        // 3. Enroll the student
         var enrollResult = await mediator.Send(new EnrollStudentInCourseCommand(courseId, studentId));
         enrollResult.IsSuccess.Should().BeTrue();
 
-        // 4. Retrieve the enrollment ID from the database
         Guid enrollmentId;
         using (var scope = factory.Services.CreateScope())
         {
@@ -121,7 +117,6 @@ public class DisenrollStudentFromCourseCommandHandlerTests(CustomWebApplicationF
         removeResult.IsSuccess.Should()
             .BeTrue($"because removal should succeed, but failed with: {removeResult.TopError.Description}");
 
-        // Verify enrollment is gone from database
         using var verifyScope = factory.Services.CreateScope();
         var verifyDb = verifyScope.ServiceProvider.GetRequiredService<IMongoDbContext>();
         var enrollmentInDb = await verifyDb.Enrollments.Find(e => e.Id == enrollmentId).FirstOrDefaultAsync();
@@ -135,7 +130,6 @@ public class DisenrollStudentFromCourseCommandHandlerTests(CustomWebApplicationF
         EnsureAdminContext();
         var mediator = factory.CreateMediator();
 
-        // 1. Create a student
         var studentEmail = $"student_{Guid.NewGuid()}@example.com";
         var studentPhone = $"+1{Guid.NewGuid().ToString()[..10]}";
         var studentResult = await mediator.Send(new CreateStudentCommand(
@@ -145,7 +139,6 @@ public class DisenrollStudentFromCourseCommandHandlerTests(CustomWebApplicationF
         studentResult.IsSuccess.Should().BeTrue();
         var studentId = studentResult.Value.Id;
 
-        // 2. Create a course
         var courseResult = await mediator.Send(new CreateCourseCommand(
             Name: "Course Double Remove",
             InstructorId: null,
@@ -154,11 +147,9 @@ public class DisenrollStudentFromCourseCommandHandlerTests(CustomWebApplicationF
         courseResult.IsSuccess.Should().BeTrue();
         var courseId = courseResult.Value.Id;
 
-        // 3. Enroll the student
         var enrollResult = await mediator.Send(new EnrollStudentInCourseCommand(courseId, studentId));
         enrollResult.IsSuccess.Should().BeTrue();
 
-        // 4. Retrieve the enrollment ID
         Guid enrollmentId;
         using (var scope = factory.Services.CreateScope())
         {
@@ -179,7 +170,6 @@ public class DisenrollStudentFromCourseCommandHandlerTests(CustomWebApplicationF
         removeResult2.IsError.Should().BeTrue();
         removeResult2.TopError.Code.Should().Be(ApplicationErrors.EnrollmentNotFound(Guid.Empty).Code);
 
-        // Verify enrollment is still absent in database
         using var verifyScope = factory.Services.CreateScope();
         var verifyDb = verifyScope.ServiceProvider.GetRequiredService<IMongoDbContext>();
         var enrollmentInDb = await verifyDb.Enrollments.Find(e => e.Id == enrollmentId).FirstOrDefaultAsync();

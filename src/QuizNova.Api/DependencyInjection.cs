@@ -244,7 +244,7 @@ public static class DependencyInjection
                 tracing.AddNpgsql()
                        .AddSource("MongoDB.Driver.Core.Extensions.DiagnosticSources");
 
-                // export the traces to the endpoint defined in OTEL_EXPORTER_OTLP_ENDPOINT defined in compose that will go to the seq
+                // export traces via OTLP
                 tracing.AddOtlpExporter();
             }).WithMetrics(metrics =>
             {

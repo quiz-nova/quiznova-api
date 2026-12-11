@@ -96,5 +96,4 @@ app.MapControllers();
 
 app.MapHub<ChatHub>("/chat");
 
-// app.MapAllEndpoints();
 app.Run();

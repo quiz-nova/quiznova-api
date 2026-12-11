@@ -106,16 +106,6 @@ public static class DependencyInjection
         services.AddCustomResponseCompression();
         services.AddIdentityInfrastructure();
 
-        services.AddOptions<PostgresSettings>()
-            .Bind(configuration.GetSection(PostgresSettings.SectionName))
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
-
-        services.AddOptions<MongoDbSettings>()
-            .Bind(configuration.GetSection(MongoDbSettings.SectionName))
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
-
         return services;
     }
 
@@ -196,13 +186,6 @@ public static class DependencyInjection
             options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
             options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
             options.JsonSerializerOptions.AllowOutOfOrderMetadataProperties = true;
-        });
-
-        services.ConfigureHttpJsonOptions(options =>
-        {
-            options.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
-            options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-            options.SerializerOptions.AllowOutOfOrderMetadataProperties = true;
         });
 
         return services;

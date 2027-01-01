@@ -121,7 +121,7 @@ jobs:
 
       - name: Fetch Secrets from Doppler (OIDC)
         if: ${{ vars.DOPPLER_IDENTITY_ID != '' }}
-        uses: dopplerhq/secrets-fetch-action@v2.0.0
+        uses: dopplerhq/secrets-fetch-action@v2.0.1
         with:
           auth-method: oidc
           doppler-identity-id: ${{ vars.DOPPLER_IDENTITY_ID }}
